@@ -1,10 +1,10 @@
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QTableWidget, QTableWidgetItem,
     QHeaderView, QFileDialog, QProgressBar, QLabel, QMessageBox, QAbstractItemView,
-    QMenu, QToolBar, QStatusBar
+    QMenu, QToolBar
 )
 from PySide6.QtCore import Qt, QThread, Signal
-from PySide6.QtGui import QAction, QColor, QIcon
+from PySide6.QtGui import QAction, QColor
 import os
 from typing import List
 from ..models import DocumentFile, FileStatus, FileType, Project

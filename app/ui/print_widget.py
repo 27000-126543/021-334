@@ -1,15 +1,11 @@
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QToolBar, QAction, QLabel,
-    QTableWidget, QTableWidgetItem, QHeaderView, QLineEdit, QFormLayout,
-    QDialog, QDialogButtonBox, QComboBox, QSpinBox, QMessageBox, QFileDialog,
-    QTextEdit, QSplitter, QListWidget, QListWidgetItem, QAbstractItemView,
-    QPushButton, QCheckBox, QGroupBox
+    QWidget, QVBoxLayout, QHBoxLayout, QToolBar, QLabel,
+    QLineEdit, QFormLayout, QDialog, QDialogButtonBox, QMessageBox,
+    QFileDialog, QTextEdit, QSplitter, QListWidget, QListWidgetItem,
+    QAbstractItemView, QPushButton, QCheckBox, QGroupBox
 )
 from PySide6.QtCore import Qt, QMarginsF
-from PySide6.QtGui import (
-    QAction, QIcon, QFont, QTextDocument, QPrinter, QPainter,
-    QPageSize, QPageLayout, QColor, QTextCursor
-)
+from PySide6.QtGui import QAction, QFont, QTextDocument, QPageSize, QPageLayout, QColor
 from PySide6.QtPrintSupport import QPrintDialog, QPrinter
 from typing import List, Optional
 import os

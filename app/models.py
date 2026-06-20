@@ -170,7 +170,7 @@ class VolumeItem:
         return {
             "item_id": self.item_id,
             "content_type": "group" if self.is_group else "file",
-            "content": self.content.to_dict(),
+            "content": self.content.to_dict() if self.is_group else {"file_path": self.content.file_path},
             "start_page": self.start_page,
             "end_page": self.end_page,
             "notes": self.notes,
@@ -183,6 +183,37 @@ class VolumeItem:
             content = FileGroup.from_dict(content_data)
         else:
             content = DocumentFile.from_dict(content_data)
+        return cls(
+            item_id=data["item_id"],
+            content=content,
+            start_page=data.get("start_page", 0),
+            end_page=data.get("end_page", 0),
+            notes=data.get("notes", ""),
+        )
+
+    @classmethod
+    def _from_dict_resolved(cls, data: dict, project: "Project") -> "VolumeItem":
+        content_data = data["content"]
+        if data["content_type"] == "group":
+            group = FileGroup.from_dict(content_data)
+            resolved_files = []
+            for f in group.files:
+                existing = project.find_file_by_path(f.file_path)
+                if existing:
+                    resolved_files.append(existing)
+                else:
+                    project.imported_files.append(f)
+                    resolved_files.append(f)
+            group.files = resolved_files
+            content = group
+        else:
+            file_path = content_data.get("file_path", "") if isinstance(content_data, dict) else content_data["file_path"]
+            existing = project.find_file_by_path(file_path)
+            if existing:
+                content = existing
+            else:
+                content = DocumentFile.from_dict(content_data)
+                project.imported_files.append(content)
         return cls(
             item_id=data["item_id"],
             content=content,
@@ -259,6 +290,19 @@ class Volume:
         volume.children = [Volume.from_dict(child) for child in data.get("children", [])]
         return volume
 
+    @classmethod
+    def _from_dict_resolved(cls, data: dict, project: "Project") -> "Volume":
+        volume = cls(
+            volume_id=data["volume_id"],
+            volume_name=data["volume_name"],
+            volume_number=data.get("volume_number", ""),
+            parent_id=data.get("parent_id"),
+            notes=data.get("notes", ""),
+        )
+        volume.items = [VolumeItem._from_dict_resolved(item, project) for item in data.get("items", [])]
+        volume.children = [Volume._from_dict_resolved(child, project) for child in data.get("children", [])]
+        return volume
+
 
 @dataclass
 class Project:
@@ -329,7 +373,19 @@ class Project:
             start_date=data.get("start_date", ""),
             end_date=data.get("end_date", ""),
         )
-        project.volumes = [Volume.from_dict(v) for v in data.get("volumes", [])]
         project.imported_files = [DocumentFile.from_dict(f) for f in data.get("imported_files", [])]
-        project.unassigned_files = [DocumentFile.from_dict(f) for f in data.get("unassigned_files", [])]
+        project.unassigned_files = []
+        for f_data in data.get("unassigned_files", []):
+            fp = f_data.get("file_path", "")
+            existing = project.find_file_by_path(fp)
+            if existing:
+                project.unassigned_files.append(existing)
+            else:
+                new_file = DocumentFile.from_dict(f_data)
+                project.imported_files.append(new_file)
+                project.unassigned_files.append(new_file)
+        project.volumes = []
+        for v_data in data.get("volumes", []):
+            volume = Volume._from_dict_resolved(v_data, project)
+            project.volumes.append(volume)
         return project

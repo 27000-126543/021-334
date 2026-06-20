@@ -128,7 +128,17 @@ class VolumeTreeWidget(QTreeWidget):
     def _on_volume_clicked(self, item: QTreeWidgetItem, column: int):
         volume = item.data(0, Qt.UserRole)
         if volume:
-            self.parent().parent().parent().show_volume_items(volume)
+            organize_widget = self._find_organize_widget()
+            if organize_widget:
+                organize_widget.show_volume_items(volume)
+
+    def _find_organize_widget(self):
+        widget = self.parent()
+        while widget:
+            if isinstance(widget, OrganizeWidget):
+                return widget
+            widget = widget.parent()
+        return None
 
     def refresh(self):
         self._populate_tree()
